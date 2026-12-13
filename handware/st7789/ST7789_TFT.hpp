@@ -177,6 +177,14 @@ public:
 	void TFTFillGRAM(uint16_t color);
 
 	void TFTsetRotation(TFT_rotate_e r);
+
+	/*!
+		@brief 横竖屏切换（含偏移微调，解决 240x240 屏在 240x320 显存里的对位）
+		@param rot  0=0度 1=顺时针90 2=180 3=270
+		@param xoff 列偏移
+		@param yoff 行偏移
+	*/
+	void TFTsetRotationEx(uint8_t rot, uint16_t xoff, uint16_t yoff);
 	void TFTchangeInvertMode(bool m);
 	void TFTpartialDisplay(bool m);
 	void TFTenableDisplay(bool m);

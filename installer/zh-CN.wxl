@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WixLocalization Culture="zh-CN"
+                 Codepage="936"
+                 xmlns="http://schemas.microsoft.com/wix/2006/localization">
+
+  <String Id="ProductName">PicoPointer 课堂积分</String>
+  <String Id="ProductDescription">课堂积分配套软件</String>
+  <String Id="DowngradeError">已安装更新的版本，请先卸载后再安装旧版。</String>
+  <String Id="LaunchCheckbox">立即运行 PicoPointer</String>
+
+  <String Id="FeatureMain">主程序（必需）</String>
+  <String Id="FeatureDesktop">桌面快捷方式</String>
+  <String Id="FeatureStartMenu">开始菜单快捷方式</String>
+  <String Id="FeaturePpAssoc">关联 .pp 工程文件（双击直接导入）</String>
+  <String Id="FeatureUsb">USB 串口驱动说明（老系统需要）</String>
+
+  <String Id="ProgIdDesc">PicoPointer 积分工程文件</String>
+  <String Id="VerbOpen">用 PicoPointer 打开</String>
+
+</WixLocalization>

@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PicoPointer Classroom Points —— MSI 安装工程
+  界面：WixUI_Mondo
+    欢迎 -> 许可协议 -> 典型/自定义 -> 组件树 -> 安装目录 -> 确认 -> 进度 -> 完成（可勾选立即运行）
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <Product Id="*"
+           Name="!(loc.ProductName)"
+           Language="2052"
+           Codepage="936"
+           Version="1.0.0.0"
+           Manufacturer="PicoPointer"
+           UpgradeCode="6D3B2F41-8A7C-4E55-9B21-5C0D7E9A41B3">
+
+    <Package Id="*"
+             InstallerVersion="500"
+             Compressed="yes"
+             SummaryCodepage="936"
+             InstallScope="perMachine"
+             Description="!(loc.ProductDescription)"
+             Comments="PicoPointer" />
+
+    <MajorUpgrade DowngradeErrorMessage="!(loc.DowngradeError)" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.LaunchCheckbox)" />
+
+    <Icon Id="AppIcon" SourceFile="..\ctrl_software\duke.ico" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="PicoPointer">
+
+          <Component Id="MainApp" Guid="5A38B1A4-2F04-4927-AE03-307AD918B9B7">
+            <File Id="PicoPointerExe" Name="PicoPointer.exe"
+                  Source="..\ctrl_software\dist\PicoPointer.exe" KeyPath="yes" />
+            <File Id="PicoPointerConsoleExe" Name="PicoPointer-console.exe"
+                  Source="..\ctrl_software\dist\PicoPointer-console.exe" />
+            <File Id="AppJar" Name="ctrl_software.jar"
+                  Source="..\ctrl_software\dist\ctrl_software.jar" />
+            <File Id="ReadmeTxt" Name="README.txt"
+                  Source="..\ctrl_software\dist\README.txt" />
+
+          </Component>
+
+          <Component Id="DesktopShortcut" Guid="0696F3EF-B7CE-4112-818B-E495B3103009">
+            <RegistryValue Root="HKLM" Key="Software\PicoPointer" Name="DesktopShortcut"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <Shortcut Id="DesktopShortcutLnk" Directory="DesktopFolder" Name="PicoPointer"
+                      Target="[INSTALLDIR]PicoPointer.exe" WorkingDirectory="INSTALLDIR"
+                      Icon="AppIcon" />
+          </Component>
+
+          <Component Id="StartMenuShortcut" Guid="EE029422-193E-4D6E-9D7B-71FE6B77277F">
+            <RegistryValue Root="HKLM" Key="Software\PicoPointer" Name="StartMenuShortcut"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <Shortcut Id="StartMenuLnk" Directory="ProgramMenuDir" Name="PicoPointer"
+                      Target="[INSTALLDIR]PicoPointer.exe" WorkingDirectory="INSTALLDIR"
+                      Icon="AppIcon" />
+          </Component>
+
+          <Component Id="PpAssoc" Guid="CB7A0463-9FDD-44B9-A50A-5D80002CA7BF">
+            <RegistryValue Root="HKLM" Key="Software\PicoPointer" Name="PpAssoc"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <ProgId Id="PicoPointer.pp" Description="!(loc.ProgIdDesc)">
+              <Extension Id="pp" Advertise="no">
+                <Verb Id="open" Command="!(loc.VerbOpen)" TargetFile="PicoPointerExe" Argument="&quot;%1&quot;" />
+              </Extension>
+            </ProgId>
+          </Component>
+
+          <Component Id="UsbDriver" Guid="04DF5936-A2E9-408C-A890-33BDB979116D">
+            <File Id="UsbDriverNote" Name="USB-Driver-README.txt"
+                  Source="..\ctrl_software\dist\USB-Driver-README.txt" KeyPath="yes" />
+          </Component>
+
+        </Directory>
+      </Directory>
+
+      <Directory Id="DesktopFolder" />
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ProgramMenuDir" Name="PicoPointer">
+          <Component Id="StartMenuDir" Guid="F4A0E8FA-58C3-4FF7-9757-95F4CFD7F22D">
+            <RegistryValue Root="HKLM" Key="Software\PicoPointer" Name="StartMenuDir"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+
+    </Directory>
+
+    <Feature Id="F_Main" Title="!(loc.FeatureMain)" Level="1" Absent="disallow" AllowAdvertise="no">
+      <ComponentRef Id="MainApp" />
+    </Feature>
+
+    <Feature Id="F_Desktop" Title="!(loc.FeatureDesktop)" Level="1" AllowAdvertise="no">
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <Feature Id="F_StartMenu" Title="!(loc.FeatureStartMenu)" Level="1" AllowAdvertise="no">
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="StartMenuDir" />
+    </Feature>
+
+    <Feature Id="F_PpAssoc" Title="!(loc.FeaturePpAssoc)" Level="1" AllowAdvertise="no">
+      <ComponentRef Id="PpAssoc" />
+    </Feature>
+
+    <Feature Id="F_UsbDriver" Title="!(loc.FeatureUsb)" Level="1" AllowAdvertise="no">
+      <ComponentRef Id="UsbDriver" />
+    </Feature>
+
+    <CustomAction Id="LaunchApp"
+                  FileKey="PicoPointerExe"
+                  ExeCommand=""
+                  Execute="immediate"
+                  Impersonate="yes"
+                  Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApp" After="InstallFinalize">
+        NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1
+      </Custom>
+    </InstallExecuteSequence>
+
+    <UI>
+      <UIRef Id="WixUI_Mondo" />
+      <UIRef Id="WixUI_ErrorProgressText" />
+    </UI>
+
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+
+  </Product>
+</Wix>

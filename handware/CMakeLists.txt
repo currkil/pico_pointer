@@ -36,9 +36,10 @@ add_library(handware STATIC ${HANDWARE_SOURCES})
 
 target_include_directories(handware PUBLIC ${HANDWARE_INCLUDE_DIRS})
 
-# 4. 依赖 Pico SDK：pico_stdlib（GPIO/延时）+ hardware_spi（SPI）
+# 4. 依赖 Pico SDK：pico_stdlib（GPIO/延时）+ hardware_spi（SPI）+ hardware_flash（片内 Flash）
 target_link_libraries(handware PUBLIC
         pico_stdlib
-        hardware_spi)
+        hardware_spi
+        hardware_flash)
 
 message(STATUS "handware: ${HANDWARE_SOURCES}")

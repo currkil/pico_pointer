@@ -51,6 +51,10 @@ enum Display_Return_Codes_e : uint8_t
 
 // Section: Classes
 
+// Section: 用户字库钩子（PC 刻录名单时上传的字形，优先于内置字库查找）
+// 由 pico_pointer.cpp 设置；没设置时只查内置字库
+extern const uint8_t *(*CN_UserFontFind)(uint16_t code);
+
 /*!
 	@brief Class to handle fonts and graphics of ST7789 display
  */
@@ -118,7 +122,9 @@ public:
 
 	// Bitmap & Icon
 	Display_Return_Codes_e  TFTdrawIcon(uint16_t x, uint16_t y, uint16_t w, uint16_t color, uint16_t bgcolor, const unsigned char character[]);
-	Display_Return_Codes_e  TFTdrawBitmap(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color, uint16_t bgcolor, uint8_t *pBmp, uint16_t sizeOfBitmap);
+
+	/*! 一次开窗、一次传输推一整块 RGB565 图（大端字节序），用于整行刷新避免闪烁 */
+	void TFTblitImage(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const uint8_t *data);	Display_Return_Codes_e  TFTdrawBitmap(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color, uint16_t bgcolor, uint8_t *pBmp, uint16_t sizeOfBitmap);
 	Display_Return_Codes_e  TFTdrawBitmap24Data(uint16_t x, uint16_t y, uint8_t *pBmp, uint16_t w, uint16_t h);
 	Display_Return_Codes_e  TFTdrawBitmap16Data(uint16_t x, uint16_t y, uint8_t *pBmp, uint16_t w, uint16_t h);
 	Display_Return_Codes_e  TFTdrawSpriteData(uint16_t x, uint16_t y, uint8_t *pBmp, uint16_t w, uint16_t h, uint16_t backgroundColor);

@@ -114,6 +114,40 @@ if (_hardwareSPI == false)
 
 
 /*!
+	@brief 横竖屏切换（带偏移微调）
+	@param rot  0=0度 1=顺时针90 2=180 3=270
+	@param xoff 列偏移，yoff 行偏移
+	@note  240x240 面板的显存是 240x320，旋转 90/270 时可见区要在长轴上重新对位，
+		   否则只会画出一部分（"只有一半"）。偏移由上层微调后传进来。
+*/
+void ST7789_TFT ::TFTsetRotationEx(uint8_t rot, uint16_t xoff, uint16_t yoff) {
+	// MY=0x80 MX=0x40 MV=0x20
+	static const uint8_t madctl[4] = {
+		0x00,                                  // 0   正常
+		ST7789_MADCTL_MX | ST7789_MADCTL_MV,   // 90  顺时针
+		ST7789_MADCTL_MX | ST7789_MADCTL_MY,   // 180
+		ST7789_MADCTL_MY | ST7789_MADCTL_MV    // 270
+	};
+
+	rot &= 3;
+	writeCommand(ST7789_MADCTL);
+	writeData(madctl[rot]);
+
+	if (rot == 1 || rot == 3) {
+		// 旋转 90/270：宽高互换，窗口沿长轴平移
+		_widthTFT  = _heightStartTFT;
+		_heightTFT = _widthStartTFT;
+		_XStart = xoff;
+		_YStart = yoff;
+	} else {
+		_widthTFT  = _widthStartTFT;
+		_heightTFT = _heightStartTFT;
+		_XStart = xoff;
+		_YStart = yoff;
+	}
+}
+
+/*!
 	@brief Toggle the invert mode
 	@param invert true invert off , false invert on
 */

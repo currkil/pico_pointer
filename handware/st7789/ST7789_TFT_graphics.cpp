@@ -10,6 +10,24 @@
 #include "ST7789_TFT_Font.hpp"
 #include "ST7789_TFT_Font_CN.hpp"
 
+// 用户字库查找钩子（pico_pointer.cpp 里挂上 FontStore::find）
+const uint8_t *(*CN_UserFontFind)(uint16_t code) = nullptr;
+
+/*!
+	@brief 一次开窗 + 一次传输推一整块 RGB565 图
+	@param data 大端字节序（高字节先），长度 = w*h*2
+	@note 用于"整行内容先画进内存再刷屏"，避免逐字开窗造成的闪烁
+*/
+void ST7789_TFT_graphics::TFTblitImage(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const uint8_t *data)
+{
+	TFTsetAddrWindow(x, y, (uint16_t)(x + w - 1), (uint16_t)(y + h - 1));
+	spiWriteDataBuffer((uint8_t *)data, (uint32_t)w * h * 2);
+}
+
+// 【重要】本文件里的 30 处 printf 会通过 USB 串口输出，而协议帧也走同一个口，
+// 日志插进帧中间会打乱 CRC，导致 PC 端"设备无应答"。全部禁用。
+#define printf(...) ((void)0)
+
 /*!
 	@brief Construct a new st7789 tft graphics::st7789 tft graphics object
  */
@@ -726,13 +744,15 @@ Display_Return_Codes_e ST7789_TFT_graphics::TFTdrawTextCN(uint16_t x, uint16_t y
 
 		if (code < 0x80)
 		{
-			// ---- ASCII：用原来的 5x8 字库 ----
-			TFTdrawChar(cx, cy, (uint8_t)code, color, bg, size);
-			cx += 6 * size; // 5 像素宽 + 1 像素字距
+			// ASCII：放大一倍（10x16），和 16px 汉字等高，混排才整齐
+			TFTdrawChar(cx, cy, (uint8_t)code, color, bg, (uint8_t)(size * 2));
+			cx += 12 * size;
 		}
 		else
 		{
-			const uint8_t *glyph = CN_Font16x16Find(code);
+			// 先查 PC 刻录的用户字库，再查内置字库
+			const uint8_t *glyph = CN_UserFontFind ? CN_UserFontFind(code) : nullptr;
+			if (glyph == nullptr) glyph = CN_Font16x16Find(code);
 			if (glyph == nullptr)
 			{
 				// 缺字：画个空心方框占位

@@ -27,6 +27,109 @@ void W25Q128::init() {
 void W25Q128::csSelect()   { gpio_put(_cs, 0); }
 void W25Q128::csDeselect() { gpio_put(_cs, 1); }
 
+// ---- 诊断用接口 ----
+void W25Q128::csLow()  { csSelect(); }
+void W25Q128::csHigh() { csDeselect(); }
+uint8_t W25Q128::status() { return readStatus(); }
+void W25Q128::sendCmd(uint8_t c) { spi_write_blocking(_spi, &c, 1); }
+
+uint8_t W25Q128::status2() {
+    uint8_t cmd = 0x35;
+    uint8_t v = 0;
+    csSelect();
+    spi_write_blocking(_spi, &cmd, 1);
+    spi_read_blocking(_spi, 0x00, &v, 1);
+    csDeselect();
+    return v;
+}
+
+void W25Q128::writeStatus1(uint8_t v) {
+    uint8_t cmd[2] = {0x01, v};
+    writeEnable();
+    csSelect();
+    spi_write_blocking(_spi, cmd, 2);
+    csDeselect();
+    waitBusy();
+}
+
+void W25Q128::writeStatus2(uint8_t v) {
+    uint8_t cmd[2] = {0x31, v};
+    writeEnable();
+    csSelect();
+    spi_write_blocking(_spi, cmd, 2);
+    csDeselect();
+    waitBusy();
+}
+
+uint8_t W25Q128::status3() {
+    uint8_t cmd = 0x15;
+    uint8_t v = 0;
+    csSelect();
+    spi_write_blocking(_spi, &cmd, 1);
+    spi_read_blocking(_spi, 0x00, &v, 1);
+    csDeselect();
+    return v;
+}
+
+void W25Q128::cmdWithAddr(uint8_t cmd, uint32_t addr) {
+    uint8_t b[4] = {cmd,
+                    (uint8_t)((addr >> 16) & 0xFF),
+                    (uint8_t)((addr >> 8) & 0xFF),
+                    (uint8_t)(addr & 0xFF)};
+    csSelect();
+    spi_write_blocking(_spi, b, 4);
+    csDeselect();
+    waitBusy();
+}
+
+void W25Q128::cmdOnly(uint8_t cmd) {
+    csSelect();
+    spi_write_blocking(_spi, &cmd, 1);
+    csDeselect();
+    waitBusy();
+}
+
+// ---------- 4 字节地址版本 ----------
+static inline void be32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v >> 24);
+    p[1] = (uint8_t)(v >> 16);
+    p[2] = (uint8_t)(v >> 8);
+    p[3] = (uint8_t)v;
+}
+
+void W25Q128::eraseSector4(uint32_t addr) {
+    uint8_t b[5];
+    b[0] = 0x21;
+    be32(b + 1, addr);
+    writeEnable();
+    csSelect();
+    spi_write_blocking(_spi, b, 5);
+    csDeselect();
+    waitBusy();
+}
+
+void W25Q128::pageProgram4(uint32_t addr, const uint8_t *buf, uint16_t len) {
+    uint8_t b[5];
+    b[0] = 0x12;
+    be32(b + 1, addr);
+    writeEnable();
+    csSelect();
+    spi_write_blocking(_spi, b, 5);
+    spi_write_blocking(_spi, buf, len);
+    csDeselect();
+    waitBusy();
+}
+
+void W25Q128::read4(uint32_t addr, uint8_t *buf, uint32_t len) {
+    uint8_t b[5];
+    b[0] = 0x13;
+    be32(b + 1, addr);
+    csSelect();
+    spi_write_blocking(_spi, b, 5);
+    spi_read_blocking(_spi, 0x00, buf, len);
+    csDeselect();
+}
+
 uint32_t W25Q128::readJedecId() {
     uint8_t cmd = CMD_JEDEC_ID;
     uint8_t id[3] = {0};

@@ -19,9 +19,13 @@ public:
     void init();
     Key scan();
 
+    // 返回原始索引 r*4+c，-1 表示没按键（调试用）
+    int scanIndex();
+
 private:
     uint rows_[4];
     uint cols_[4];
+    bool _latched = false;
 
     // 4x4 映射表，空位为 Key::NONE
     static const Key KEY_MAP_[4][4];

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PicoPointer Setup —— 引导程序（Burn）
+  流程：1. 检测 JRE/JDK 17~21（任一已装则跳过）
+        2. 安装主程序 MSI（内部 UI：许可 -> 典型/自定义 -> 组件树 -> 安装目录 -> 确认 -> 进度 -> 完成）
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+
+  <Bundle Name="!(loc.ProductName)"
+          Version="1.0.0.0"
+          Manufacturer="PicoPointer"
+          UpgradeCode="B7E41C62-3D95-4A8E-8F10-2A6C5D9B7E44"
+          IconSourceFile="..\ctrl_software\duke.ico">
+
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLicense">
+      <bal:WixStandardBootstrapperApplication LicenseFile="license.rtf"
+                                              LogoFile="logo.png"
+                                              SuppressOptionsUI="yes" />
+    </BootstrapperApplicationRef>
+
+    <Chain>
+      <MsiPackage Id="Jre17"
+                  SourceFile="temurin-jre17-x64.msi"
+                  Vital="yes"
+                  Compressed="yes"
+                  InstallCondition="NOT JreFound"
+                  DisplayName="Eclipse Temurin JRE 17" />
+
+      <MsiPackage Id="App"
+                  SourceFile="PicoPointer.msi"
+                  Vital="yes"
+                  Compressed="yes"
+                  DisplayInternalUI="yes"
+                  DisplayName="!(loc.ProductName)" />
+    </Chain>
+  </Bundle>
+
+  <Fragment>
+    <util:RegistrySearch Id="S_jdk_17" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\17" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jdk_18" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\18" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jdk_19" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\19" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jdk_20" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\20" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jdk_21" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\21" Result="exists" Variable="JreFound" />
+
+    <util:RegistrySearch Id="S_jre_17" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\17" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jre_18" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\18" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jre_19" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\19" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jre_20" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\20" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_jre_21" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\21" Result="exists" Variable="JreFound" />
+
+    <util:RegistrySearch Id="S_adt_jdk_17" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\17" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jdk_18" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\18" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jdk_19" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\19" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jdk_20" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\20" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jdk_21" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\21" Result="exists" Variable="JreFound" />
+
+    <util:RegistrySearch Id="S_adt_jre_17" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\17" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jre_18" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\18" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jre_19" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\19" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jre_20" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\20" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_adt_jre_21" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\21" Result="exists" Variable="JreFound" />
+
+    <util:RegistrySearch Id="S_wow_jdk_17" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\17" Win64="no" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_wow_jre_17" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\17" Win64="no" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_wow_jdk_21" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK\21" Win64="no" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_wow_jre_21" Root="HKLM" Key="SOFTWARE\JavaSoft\JRE\21" Win64="no" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_wow_adt_jdk_17" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JDK\17" Win64="no" Result="exists" Variable="JreFound" />
+    <util:RegistrySearch Id="S_wow_adt_jre_17" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium\JRE\17" Win64="no" Result="exists" Variable="JreFound" />
+  </Fragment>
+
+</Wix>
